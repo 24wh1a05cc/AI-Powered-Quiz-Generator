@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="AI-Powered Quiz Generator — Transform any PowerPoint presentation into an interactive, scored multiple-choice quiz powered by AI.">
+    <meta name="theme-color" content="#6C5CE7">
+    <title>AI-Powered Quiz Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Overlay (FIX 3 / FIX 10) -->
+    <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Generating quiz, please wait">
+        <div class="loading-box">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loading-message" class="loading-message">Generating your quiz…</p>
+            <p class="loading-sub">This may take a few seconds</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Screen 1: Upload PPT -->
+        <div id="upload-screen" class="screen active" role="main" aria-label="Upload PowerPoint screen">
+            <div class="card">
+                <div class="logo">
+                    <span class="logo-icon" aria-hidden="true">🧠</span>
+                    <h1>AI-Powered Quiz Generator</h1>
+                </div>
+                <p class="subtitle">Transform any PowerPoint into an interactive AI-powered quiz</p>
+
+                <!-- Upload area -->
+                <div
+                    class="upload-area"
+                    id="upload-area"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Upload PowerPoint file. Drag and drop or press Enter to browse"
+                    aria-describedby="upload-hint"
+                >
+                    <div class="upload-content">
+                        <span class="upload-icon" aria-hidden="true">📂</span>
+                        <p class="upload-text">Drag &amp; drop your PPTX file here</p>
+                        <p class="upload-subtext" id="upload-hint">or click to browse (.pptx / .ppt, max 50 MB)</p>
+                        <input
+                            type="file"
+                            id="file-input"
+                            accept=".pptx,.ppt"
+                            aria-label="Choose a PowerPoint file"
+                            hidden
+                        >
+                    </div>
+                </div>
+
+                <!-- File info bar -->
+                <div id="file-info" class="file-info hidden" role="status" aria-live="polite">
+                    <span class="file-icon" aria-hidden="true">📄</span>
+                    <span id="file-name" class="file-name"></span>
+                    <span id="file-slides" class="file-slides"></span>
+                    <button
+                        id="remove-file"
+                        class="btn-icon"
+                        aria-label="Remove uploaded file"
+                        title="Remove file"
+                    >✕</button>
+                </div>
+
+                <!-- Slide preview (FIX 6: structured HTML rendering) -->
+                <div id="preview-area" class="preview-area hidden" aria-live="polite">
+                    <h3 id="preview-heading">Slide Content Preview</h3>
+                    <div
+                        id="preview-content"
+                        class="preview-content"
+                        role="region"
+                        aria-labelledby="preview-heading"
+                    ></div>
+                </div>
+
+                <!-- Quiz configuration -->
+                <section class="config-section hidden" id="config-section" aria-label="Quiz configuration">
+                    <div class="config-row">
+                        <div class="config-group">
+                            <label for="question-count">Number of Questions</label>
+                            <div class="count-control" role="group" aria-label="Question count control">
+                                <button
+                                    id="decrement-count"
+                                    class="btn-count"
+                                    aria-label="Decrease question count"
+                                    title="Decrease"
+                                >−</button>
+                                <input
+                                    type="number"
+                                    id="question-count"
+                                    value="5"
+                                    min="5"
+                                    max="30"
+                                    readonly
+                                    aria-label="Number of questions"
+                                    aria-live="polite"
+                                >
+                                <button
+                                    id="increment-count"
+                                    class="btn-count"
+                                    aria-label="Increase question count"
+                                    title="Increase"
+                                >+</button>
+                            </div>
+                        </div>
+                        <div class="config-group">
+                            <span id="difficulty-label" class="config-label">Difficulty Level</span>
+                            <div
+                                class="difficulty-options"
+                                role="group"
+                                aria-labelledby="difficulty-label"
+                            >
+                                <button
+                                    class="diff-btn active"
+                                    data-difficulty="simple"
+                                    aria-pressed="true"
+                                    aria-label="Simple difficulty"
+                                >Simple</button>
+                                <button
+                                    class="diff-btn"
+                                    data-difficulty="medium"
+                                    aria-pressed="false"
+                                    aria-label="Medium difficulty"
+                                >Medium</button>
+                                <button
+                                    class="diff-btn"
+                                    data-difficulty="complex"
+                                    aria-pressed="false"
+                                    aria-label="Complex difficulty"
+                                >Complex</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button
+                        id="generate-quiz"
+                        class="btn-primary"
+                        disabled
+                        aria-label="Generate quiz from uploaded presentation"
+                        aria-disabled="true"
+                    >
+                        <span class="btn-text">Generate Quiz</span>
+                        <span class="btn-loader hidden" aria-hidden="true">⟳</span>
+                    </button>
+                </section>
+            </div>
+        </div>
+
+        <!-- Screen 2: Quiz -->
+        <div id="quiz-screen" class="screen" role="main" aria-label="Quiz screen">
+            <div class="quiz-header" role="banner">
+                <div class="quiz-progress-info">
+                    <span
+                        id="question-number"
+                        class="question-number"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    >Question 1/5</span>
+                    <div
+                        class="progress-bar"
+                        role="progressbar"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                        aria-label="Quiz progress"
+                        id="progress-bar"
+                    >
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+                <div class="quiz-stats" aria-label="Current quiz statistics">
+                    <div class="stat">
+                        <span class="stat-label">Score</span>
+                        <span id="score-display" class="stat-value" aria-live="polite" aria-label="Current score">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Time</span>
+                        <span id="timer-display" class="stat-value" aria-live="off" aria-label="Elapsed time">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quiz-body">
+                <div class="topic-badge" id="topic-badge" aria-label="Question topic">Quiz</div>
+                <h2 id="question-text" class="question-text" aria-live="polite" aria-atomic="true">Loading question…</h2>
+
+                <div
+                    id="options-container"
+                    class="options-container"
+                    role="group"
+                    aria-label="Answer options"
+                    aria-live="polite"
+                ></div>
+
+                <div
+                    id="feedback-container"
+                    class="feedback-container hidden"
+                    role="alert"
+                    aria-live="assertive"
+                    aria-atomic="true"
+                >
+                    <div id="feedback-icon" class="feedback-icon" aria-hidden="true"></div>
+                    <div id="feedback-content" class="feedback-content">
+                        <p id="feedback-status" class="feedback-status"></p>
+                        <p id="feedback-explanation" class="feedback-explanation"></p>
+                    </div>
+                </div>
+
+                <!-- FIX 2: next-btn text is dynamically updated to 'Submit Quiz →' on last question -->
+                <button
+                    id="next-btn"
+                    class="btn-primary next-btn hidden"
+                    aria-label="Next question"
+                >Next Question →</button>
+            </div>
+        </div>
+
+        <!-- Screen 3: Results -->
+        <div id="results-screen" class="screen" role="main" aria-label="Quiz results screen">
+            <div class="results-card">
+                <div class="results-header">
+                    <span class="results-icon" aria-hidden="true">🏆</span>
+                    <h1>Quiz Complete!</h1>
+                </div>
+
+                <div class="score-circle" id="score-circle" aria-label="Score display">
+                    <span id="final-score" class="final-score" aria-live="polite">0</span>
+                    <span class="total-score" id="total-score">/5</span>
+                </div>
+
+                <dl class="score-details" aria-label="Score breakdown">
+                    <div class="score-detail">
+                        <dt class="detail-label">Correct</dt>
+                        <dd id="correct-count" class="detail-value correct">0</dd>
+                    </div>
+                    <div class="score-detail">
+                        <dt class="detail-label">Wrong</dt>
+                        <dd id="wrong-count" class="detail-value wrong">0</dd>
+                    </div>
+                    <div class="score-detail">
+                        <dt class="detail-label">Accuracy</dt>
+                        <dd id="accuracy-display" class="detail-value">0%</dd>
+                    </div>
+                    <div class="score-detail">
+                        <dt class="detail-label">Time Taken</dt>
+                        <dd id="time-taken" class="detail-value">00:00</dd>
+                    </div>
+                </dl>
+
+                <!-- FIX 4: Three action buttons — Review, Retake same quiz, Upload new -->
+                <div class="results-actions" role="group" aria-label="Post-quiz actions">
+                    <button id="review-btn" class="btn-secondary" aria-label="Review all answers">
+                        Review Answers
+                    </button>
+                    <button id="retake-same-btn" class="btn-primary retake-same-btn" aria-label="Retake the same quiz">
+                        Retake Quiz
+                    </button>
+                    <button id="retake-btn" class="btn-outline" aria-label="Upload a new PowerPoint and start fresh">
+                        Upload New PPT
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 4: Review -->
+        <div id="review-screen" class="screen" role="main" aria-label="Answer review screen">
+            <div class="review-header">
+                <h1>Answer Review</h1>
+                <button
+                    id="back-to-results"
+                    class="btn-icon back-btn"
+                    aria-label="Back to results"
+                    title="Back to results"
+                >← Back</button>
+            </div>
+            <div
+                id="review-list"
+                class="review-list"
+                role="list"
+                aria-label="Review of all answered questions"
+            ></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

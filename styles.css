@@ -1,0 +1,1033 @@
+/* ============================================================
+   AI-Powered Quiz Generator — Stylesheet
+   ============================================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #6C5CE7;
+    --primary-dark: #5A4BD1;
+    --primary-light: #A29BFE;
+    --success: #00B894;
+    --success-light: #55EFC4;
+    --danger: #FF6B6B;
+    --danger-light: #FF9F9F;
+    --warning: #FDCB6E;
+    --bg: #F8F9FA;
+    --card-bg: #FFFFFF;
+    --text: #2D3436;
+    --text-light: #636E72;
+    --text-muted: #B2BEC3;
+    --border: #DFE6E9;
+    --shadow: 0 10px 40px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+}
+
+body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 800px;
+    padding: 20px;
+}
+
+/* ============================================================
+   Screens
+   ============================================================ */
+
+.screen {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* FIX 9 (styles): Removed the distracting `pulse` animation from .score-circle.
+   The circle now simply appears without wiggling forever. */
+
+/* ============================================================
+   Loading Overlay (FIX 10)
+   ============================================================ */
+
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+    backdrop-filter: blur(3px);
+    animation: fadeIn 0.2s ease;
+}
+
+.loading-overlay.hidden {
+    display: none;
+}
+
+.loading-box {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 40px 48px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    min-width: 260px;
+}
+
+/* CSS spinner — pure CSS, no emoji */
+.spinner {
+    width: 52px;
+    height: 52px;
+    border: 5px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+}
+
+.loading-message {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.loading-sub {
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   Card
+   ============================================================ */
+
+.card, .results-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 48px 40px;
+    box-shadow: var(--shadow);
+}
+
+/* ============================================================
+   Logo
+   ============================================================ */
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    justify-content: center;
+}
+
+.logo-icon {
+    font-size: 40px;
+}
+
+.logo h1 {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 16px;
+    margin-bottom: 32px;
+}
+
+/* ============================================================
+   Upload Area
+   ============================================================ */
+
+.upload-area {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--bg);
+    margin-bottom: 16px;
+    /* keyboard focus ring */
+    outline: none;
+}
+
+.upload-area:hover,
+.upload-area.dragover {
+    border-color: var(--primary);
+    background: rgba(108, 92, 231, 0.05);
+}
+
+.upload-area:focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.3);
+}
+
+.upload-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.upload-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+}
+
+.upload-subtext {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+/* ============================================================
+   File Info
+   ============================================================ */
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    animation: slideUp 0.3s ease;
+}
+
+.file-info.hidden { display: none; }
+
+.file-icon { font-size: 24px; }
+
+.file-name {
+    flex: 1;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.file-slides {
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text-muted);
+    transition: color 0.2s;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.btn-icon:hover  { color: var(--danger); }
+.btn-icon:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Back button in review screen */
+.back-btn {
+    font-size: 14px;
+    color: var(--text-light);
+    font-weight: 600;
+    padding: 6px 12px;
+}
+.back-btn:hover { color: var(--primary); }
+
+/* ============================================================
+   Preview Area (FIX 6: structured HTML rendering)
+   ============================================================ */
+
+.preview-area {
+    margin-bottom: 24px;
+    animation: slideUp 0.3s ease;
+}
+
+.preview-area.hidden { display: none; }
+
+.preview-area h3 {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+}
+
+.preview-content {
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.6;
+}
+
+/* Per-slide block in the structured preview */
+.preview-slide {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.preview-slide:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.preview-slide-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.preview-slide-text {
+    white-space: pre-wrap;
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.preview-content::-webkit-scrollbar { width: 4px; }
+.preview-content::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
+}
+
+/* ============================================================
+   Config Section
+   ============================================================ */
+
+.config-section { animation: slideUp 0.4s ease; }
+.config-section.hidden { display: none; }
+
+.config-row {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.config-group { flex: 1; }
+
+.config-group label,
+.config-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+/* Count control */
+.count-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+}
+
+.btn-count {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: var(--card-bg);
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--primary);
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.btn-count:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-count:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.count-control input {
+    width: 50px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: var(--text);
+}
+
+/* Difficulty Options */
+.difficulty-options {
+    display: flex;
+    gap: 8px;
+}
+
+.diff-btn {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-light);
+}
+
+.diff-btn:hover {
+    border-color: var(--primary-light);
+    color: var(--primary);
+}
+
+.diff-btn.active,
+.diff-btn[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: rgba(108, 92, 231, 0.08);
+    color: var(--primary);
+}
+
+.diff-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+
+.btn-primary {
+    width: 100%;
+    padding: 16px 32px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(108, 92, 231, 0.3);
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary:focus-visible {
+    outline: 3px solid var(--primary-light);
+    outline-offset: 3px;
+}
+
+.btn-secondary {
+    padding: 16px 32px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-secondary:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Outline button — Upload New PPT (FIX 4) */
+.btn-outline {
+    padding: 16px 32px;
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-outline:hover {
+    background: rgba(108, 92, 231, 0.08);
+}
+
+.btn-outline:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Retake same quiz button (purple, full-width within flex) */
+.retake-same-btn {
+    width: auto;
+    min-width: 160px;
+}
+
+.btn-loader {
+    animation: spin 1s linear infinite;
+    font-size: 20px;
+}
+
+.btn-loader.hidden { display: none; }
+
+/* ============================================================
+   Quiz Screen
+   ============================================================ */
+
+.quiz-header {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+}
+
+.quiz-progress-info { margin-bottom: 12px; }
+
+.question-number {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-light);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.progress-bar {
+    height: 6px;
+    background: var(--bg);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    width: 0%;
+}
+
+.quiz-stats {
+    display: flex;
+    gap: 24px;
+    justify-content: flex-end;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.quiz-body {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+}
+
+.topic-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    background: rgba(108, 92, 231, 0.08);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.question-text {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    min-height: 48px;
+}
+
+/* ============================================================
+   Options
+   ============================================================ */
+
+.options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card-bg);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--text);
+    width: 100%;
+}
+
+.option-btn:hover:not(.disabled) {
+    border-color: var(--primary-light);
+    background: rgba(108, 92, 231, 0.03);
+}
+
+.option-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.option-btn .option-label {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-light);
+    flex-shrink: 0;
+    transition: all 0.2s;
+}
+
+.option-btn:hover:not(.disabled) .option-label {
+    background: var(--primary-light);
+    color: white;
+}
+
+.option-btn.selected {
+    border-color: var(--primary);
+    background: rgba(108, 92, 231, 0.06);
+}
+
+.option-btn.selected .option-label {
+    background: var(--primary);
+    color: white;
+}
+
+.option-btn.correct {
+    border-color: var(--success);
+    background: rgba(0, 184, 148, 0.06);
+}
+
+.option-btn.correct .option-label {
+    background: var(--success);
+    color: white;
+}
+
+.option-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(255, 107, 107, 0.06);
+}
+
+.option-btn.wrong .option-label {
+    background: var(--danger);
+    color: white;
+}
+
+.option-btn.disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.option-btn.disabled.correct { opacity: 1; }
+
+/* ============================================================
+   Feedback
+   ============================================================ */
+
+.feedback-container {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    animation: slideUp 0.3s ease;
+}
+
+.feedback-container.hidden { display: none; }
+
+.feedback-container.correct-feedback {
+    background: rgba(0, 184, 148, 0.08);
+    border: 1px solid rgba(0, 184, 148, 0.2);
+}
+
+.feedback-container.wrong-feedback {
+    background: rgba(255, 107, 107, 0.08);
+    border: 1px solid rgba(255, 107, 107, 0.2);
+}
+
+.feedback-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.feedback-content { flex: 1; }
+
+.feedback-status {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.feedback-container.correct-feedback .feedback-status { color: var(--success); }
+.feedback-container.wrong-feedback  .feedback-status { color: var(--danger); }
+
+.feedback-explanation {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+
+.next-btn {
+    width: auto;
+    padding: 14px 32px;
+    margin-left: auto;
+}
+
+.next-btn.hidden { display: none; }
+
+/* ============================================================
+   Results Screen
+   ============================================================ */
+
+.results-card {
+    text-align: center;
+    animation: slideUp 0.5s ease;
+}
+
+.results-header { margin-bottom: 24px; }
+
+.results-icon {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.results-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+}
+
+/* FIX 9 (styles): Removed `animation: pulse` — score circle no longer wiggles. */
+.score-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    /* No animation — prevents the distracting infinite pulse */
+}
+
+.final-score {
+    font-size: 48px;
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+}
+
+.total-score {
+    font-size: 20px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+}
+
+.score-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 400px;
+    margin: 0 auto 32px;
+    list-style: none;
+}
+
+.score-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+}
+
+.detail-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.detail-value {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.detail-value.correct { color: var(--success); }
+.detail-value.wrong   { color: var(--danger); }
+
+/* FIX 4: three-button results action row */
+.results-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.results-actions .btn-primary,
+.results-actions .btn-secondary,
+.results-actions .btn-outline {
+    width: auto;
+    min-width: 150px;
+}
+
+/* ============================================================
+   Review Screen
+   ============================================================ */
+
+.review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.review-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.review-item {
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    animation: slideUp 0.3s ease;
+}
+
+.review-item-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.review-q-number {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.review-q-icon { font-size: 18px; }
+
+.review-question {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.review-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.review-answer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.review-answer.selected-correct { background: rgba(0, 184, 148, 0.08); }
+.review-answer.selected-wrong   { background: rgba(255, 107, 107, 0.08); }
+.review-answer.correct-answer   { background: rgba(0, 184, 148, 0.04); }
+
+.review-answer-indicator {
+    font-size: 16px;
+    flex-shrink: 0;
+    min-width: 20px;
+}
+
+.review-answer-text { flex: 1; }
+
+/* FIX 5: explanation now shown for ALL answers */
+.review-explanation {
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--bg);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+
+.review-explanation strong { color: var(--text); }
+
+/* ============================================================
+   Utility
+   ============================================================ */
+
+.hidden { display: none !important; }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 640px) {
+    .container { padding: 12px; }
+
+    .card, .results-card { padding: 24px 20px; }
+
+    .logo h1 { font-size: 22px; }
+
+    .config-row {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .quiz-body { padding: 20px; }
+
+    .question-text { font-size: 18px; }
+
+    .option-btn {
+        padding: 14px 16px;
+        font-size: 14px;
+    }
+
+    .results-actions { flex-direction: column; }
+
+    .results-actions .btn-primary,
+    .results-actions .btn-secondary,
+    .results-actions .btn-outline {
+        width: 100%;
+        min-width: unset;
+    }
+
+    .score-details {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .feedback-container { flex-direction: column; }
+
+    .loading-box { padding: 32px 28px; }
+}
+
+/* ============================================================
+   Loading shimmer skeleton (used elsewhere if needed)
+   ============================================================ */
+
+.loading-skeleton {
+    animation: shimmer 1.5s ease infinite;
+    background: linear-gradient(90deg, var(--bg) 25%, #e8e8e8 50%, var(--bg) 75%);
+    background-size: 200% 100%;
+    border-radius: 8px;
+}
+
+@keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
