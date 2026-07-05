@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contains API keys — never commit this)
+.env
+
+# Uploaded files
+uploads/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temp files
+*.tmp
